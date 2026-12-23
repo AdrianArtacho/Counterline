@@ -1,4 +1,10 @@
-# [Counterline](https://adrianartacho.github.io/Counterline/)
+# [Counterline](https://muk-labs.github.io/Counterline/)
+
+Development continues at [MUK-Labs/Counterline](https://github.com/MUK-Labs/Counterline). The original landing page and practice room forward visitors to the corresponding MUK-Labs pages, including query strings and fragments.
+
+**Recordings saved at the original address** remain in the browser that recorded them. Open the [original library](https://adrianartacho.github.io/Counterline/app/recordings.html) on the same device and browser, select a cantus and choose **↓ WAV**. Use **↑ Import audio** in the [MUK-Labs practice room](https://muk-labs.github.io/Counterline/app/) to bring it over. For offline practice at the new address, install the MUK-Labs version.
+
+## Original app
 
 An Android-friendly web prototype for learning a cantus firmus, singing a second part, and viewing the live interval. No backend, account, audio upload, or npm dependencies.
 
@@ -20,7 +26,7 @@ Use a current Chrome browser over HTTPS. In the practice room, choose Chrome's *
 
 ## GitHub Pages
 
-The included workflow tests and deploys `dist/` on pushes to `main` and manual runs. In this repository's **Settings → Pages → Build and deployment**, choose **GitHub Actions**. Run **Test and deploy Counterline** from Actions after enabling Pages if the initial run failed. The landing page is at the Pages root and the practice room is at `app/`. All asset paths are relative, so project Pages paths work.
+The included workflow tests and deploys `dist/` on pushes to `main` and manual runs. In this repository's **Settings → Pages → Build and deployment**, choose **GitHub Actions**. Run **Test and deploy Counterline** from Actions after enabling Pages if the initial run failed. Keep Pages enabled here to support old bookmarks and provide access to saved recordings.
 
 ## Development
 
@@ -31,7 +37,7 @@ npm test
 npm start
 ```
 
-Open `http://localhost:4173/` or `http://localhost:4173/app/`. A phone cannot use microphone access over an ordinary LAN HTTP URL; use the HTTPS deployment. No install or build step is needed.
+For the original practice room, open `http://localhost:4173/app/recordings.html`. The root and `app/` redirect to the live MUK-Labs site. A phone cannot use microphone access over an ordinary LAN HTTP URL; use the HTTPS deployment. No install or build step is needed.
 
 ## How it works
 
@@ -51,8 +57,8 @@ Phrases are limited to two minutes; imports to 40 MB. Imported audio is decoded 
 
 ## Layout
 
-- `dist/index.html`, `dist/landing.css`: landing page and instructions
-- `dist/app/`: installable practice room and DSP
+- `dist/index.html` and `dist/app/index.html` forward to MUK-Labs
+- `dist/app/recordings.html` runs the original practice room with access to local recordings
 - `tests/dsp.test.js`: deterministic signal and tracking checks
 - `.github/workflows/pages.yml`: tests and GitHub Pages publication
 

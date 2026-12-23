@@ -1,5 +1,25 @@
-const CACHE='counterline-v1';
-const ASSETS=['./','index.html','style.css','app.js','dsp.js','worker.js','capture.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('counterline-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==location.origin||!url.pathname.startsWith(new URL('./',location.href).pathname))return;event.respondWith(fetch(event.request).then(response=>{if(response.ok&&response.type==='basic'){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}return response;}).catch(()=>caches.match(event.request)));});
+// Keep installed copies useful offline. Online, the entry pages forward to MUK-Labs.
+const CACHE = 'counterline-legacy-v2';
+const ASSETS = ['recordings.html', 'style.css', 'app.js', 'dsp.js', 'worker.js',
+  'capture.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const scope = new URL('./', self.location.href);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.delete('counterline-v1').then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope.href)) return;
+
+  // If the original address cannot be reached, open the cached practice room
+  // so singers can still use and export their local recordings.
+  const path = new URL(request.url).pathname.slice(scope.pathname.length);
+  const entry = path === '' || path === 'index.html' || path === 'recordings.html';
+  const fallback = entry ? 'recordings.html' : request;
+  event.respondWith(fetch(request).catch(() => caches.open(CACHE).then(cache => cache.match(fallback))));
+});
